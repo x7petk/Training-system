@@ -166,7 +166,7 @@ export function Plan24EventDetailModal({
       setDhTypes((dhRes.data ?? []) as { id: string; label: string; is_active: boolean; sort_order: number }[])
       setQualityFailTypes((qfRes.data ?? []) as { id: string; label: string; is_active: boolean; sort_order: number }[])
     })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onLoadError kept fresh via ref
+     
   }, [cellId])
 
   useEffect(() => {
@@ -221,7 +221,7 @@ export function Plan24EventDetailModal({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onClose via ref
+     
   }, [event, raiseIssueOpen, deleteEv])
 
   const saveDetail = useCallback(async () => {

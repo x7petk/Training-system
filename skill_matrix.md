@@ -35,6 +35,7 @@ Later modules share the same auth, people records, and (where relevant) **site �
 | Hub tile | What it is for |
 |----------|----------------|
 | **Skill Matrix** | Capability: who can do what, at what level, with training and assessment |
+| **Skill Matrix 2** | Pilot workspace for the next-generation skill matrix UI (separate hub tile; classic Matrix unchanged) |
 | **LDR tools** | Leadership roster and calendar, health checks, SOS / QOS / PPO observations |
 | **RTT systems** | Plan 24 cell day/shift grid, CL / CIL / Quality checks, deviations, defects, quality fails |
 | **DDS Process** | Daily / weekly direction-setting cascade (shift → line → plant → site), P2P, WDS, PDCA, e-plan |
@@ -167,7 +168,7 @@ Section flags       which App Hub tiles you even see
 
 Example: an **operator** with `can_access_rtt_systems` **can run Plan 24**. An **assessor** without that flag **cannot**.
 
-App Hub tiles: Skill Matrix, LDR tools, RTT systems, Agents, DDS Process, Problem Solve, BMS Brain.  
+App Hub tiles: Skill Matrix, Skill Matrix 2, LDR tools, RTT systems, Agents, DDS Process, Problem Solve, BMS Brain.  
 Extra tiles: **Login accounts** (`isAdmin`), **Master data** (`isSuperAdmin`).
 
 If no tiles are granted, Hub shows “contact an admin”.

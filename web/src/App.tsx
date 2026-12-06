@@ -21,6 +21,8 @@ import { UserGuidePage } from './pages/UserGuidePage'
 import { MatrixPage } from './pages/MatrixPage'
 import { LdrAdminRoute } from './components/LdrAdminRoute'
 import { RttAdminRoute } from './components/RttAdminRoute'
+import { SkillMatrix2Layout } from './components/SkillMatrix2Layout'
+import { SkillMatrix2StaffRoute } from './components/SkillMatrix2StaffRoute'
 
 const LdrCalendarPage = lazy(() =>
   import('./pages/LdrCalendarPage').then((m) => ({ default: m.LdrCalendarPage })),
@@ -43,6 +45,9 @@ const ProblemSolveNavigatorPage = lazy(() =>
 )
 const BmsBrainUserGuidePage = lazy(() =>
   import('./pages/BmsBrainUserGuidePage').then((m) => ({ default: m.BmsBrainUserGuidePage })),
+)
+const SkillMatrix2UserGuidePage = lazy(() =>
+  import('./pages/SkillMatrix2UserGuidePage').then((m) => ({ default: m.SkillMatrix2UserGuidePage })),
 )
 const MasterDataUserGuidePage = lazy(() =>
   import('./pages/MasterDataUserGuidePage').then((m) => ({ default: m.MasterDataUserGuidePage })),
@@ -449,6 +454,55 @@ export default function App() {
                 </ProblemSolveAdminRoute>
               }
             />
+          </Route>
+
+          <Route
+            path="skill-matrix-2"
+            element={
+              <SectionAccessRoute section="skill-matrix-2">
+                <SkillMatrix2Layout />
+              </SectionAccessRoute>
+            }
+          >
+            <Route index element={<Navigate to="matrix" replace />} />
+            <Route
+              path="matrix"
+              element={
+                <SkillMatrix2StaffRoute>
+                  <MatrixPage
+                    operatorRedirectTo="/skill-matrix-2/my-skills"
+                    pageTitle="Skill matrix"
+                    headerIconClass="bg-cyan-500/15 text-cyan-900 dark:text-cyan-300"
+                  />
+                </SkillMatrix2StaffRoute>
+              }
+            />
+            <Route
+              path="dashboard"
+              element={
+                <SkillMatrix2StaffRoute>
+                  <DashboardPage />
+                </SkillMatrix2StaffRoute>
+              }
+            />
+            <Route
+              path="report"
+              element={
+                <SkillMatrix2StaffRoute>
+                  <ReportPage />
+                </SkillMatrix2StaffRoute>
+              }
+            />
+            <Route path="my-skills" element={<MySkillsPage />} />
+            <Route
+              path="admin"
+              element={
+                <AdminRoute>
+                  <AdminPage />
+                </AdminRoute>
+              }
+            />
+            <Route path="user-guide" element={<SkillMatrix2UserGuidePage />} />
           </Route>
 
           <Route

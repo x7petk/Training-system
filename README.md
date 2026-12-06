@@ -11,6 +11,11 @@ Use this section as the source of truth for where to update docs when behaviour 
 - Product/spec reference: [`skill_matrix.md`](./skill_matrix.md)
 - In-app user guide source: [`web/src/pages/UserGuidePage.tsx`](./web/src/pages/UserGuidePage.tsx) (`/user-guide`)
 
+### Skill Matrix 2
+
+- Product/spec reference: [`skill_matrix.md`](./skill_matrix.md) (hub tile and access; feature spec TBD)
+- In-app user guide source: [`web/src/pages/SkillMatrix2UserGuidePage.tsx`](./web/src/pages/SkillMatrix2UserGuidePage.tsx) (`/skill-matrix-2/user-guide`)
+
 ### RTT systems
 
 - Plan 24 spec + implementation notes: [`plan_24_rtt_planning.md`](./plan_24_rtt_planning.md)

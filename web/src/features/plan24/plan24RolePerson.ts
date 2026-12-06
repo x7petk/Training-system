@@ -117,7 +117,7 @@ export async function resolveRolePersonNamesForShifts(
     { id: string; display_name: string | null; first_name: string | null; last_name: string | null }
   >()
   for (const row of peRes.data ?? []) {
-    peopleById.set(row.id as string, row as any)
+    peopleById.set(row.id as string, row)
   }
 
   for (const [key, personId] of personIdByScope) {
@@ -214,7 +214,7 @@ export async function resolveRosterRolePersonNames(
     { id: string; display_name: string | null; first_name: string | null; last_name: string | null }
   >()
   for (const row of peRes.data ?? []) {
-    peopleById.set(row.id as string, row as any)
+    peopleById.set(row.id as string, row)
   }
 
   for (const [roleId, personId] of personIdByRoleId) {

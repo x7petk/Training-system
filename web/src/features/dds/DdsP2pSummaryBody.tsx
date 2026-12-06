@@ -164,8 +164,10 @@ function eventTypeLabel(t: string): string {
   return 'Check'
 }
 
+type SubTaskDescRow = { label?: unknown; standard_description?: unknown }
+
 function subTaskDescriptionLines(subTasks: unknown, maxLines = 6): string[] {
-  const rows = Array.isArray(subTasks) ? (subTasks as any[]) : []
+  const rows = Array.isArray(subTasks) ? (subTasks as SubTaskDescRow[]) : []
   const out: string[] = []
   for (const t of rows) {
     const label = String(t?.label ?? '').trim()
@@ -399,14 +401,14 @@ export const DdsP2pSummaryBody = forwardRef(function DdsP2pSummaryBody(
 
         const devMap: Record<string, { id: string; title: string; description: string | null; status: string; priority: string }> = {}
         for (const row of deviations) devMap[String(row.id)] = row
-        for (const row of (linkedDevRes.data ?? []) as any[]) {
+        for (const row of linkedDevRes.data ?? []) {
           if (!devMap[String(row.id)]) devMap[String(row.id)] = row
         }
         setPlanStatsDeviationById(devMap)
 
         const failMap: Record<string, { id: string; title: string; description: string | null; status: string; priority: string }> = {}
         for (const row of qualityFails) failMap[String(row.id)] = row
-        for (const row of (linkedQfRes.data ?? []) as any[]) {
+        for (const row of linkedQfRes.data ?? []) {
           if (!failMap[String(row.id)]) failMap[String(row.id)] = row
         }
         setPlanStatsFailById(failMap)
@@ -419,7 +421,7 @@ export const DdsP2pSummaryBody = forwardRef(function DdsP2pSummaryBody(
             if (defectMap[id]) continue
             const extra = await supabase.from('dh_defects').select('id, title, description, status, priority').eq('id', id).maybeSingle()
             if (extra.error) throw extra.error
-            if (extra.data) defectMap[String(extra.data.id)] = extra.data as any
+            if (extra.data) defectMap[String(extra.data.id)] = extra.data
           }
         }
         if (cancelled) return

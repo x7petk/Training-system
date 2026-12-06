@@ -1,5 +1,17 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bot, Brain, Database, Grid3X3, KeyRound, Layers, Lightbulb, LogOut, Network, UsersRound } from 'lucide-react'
+import {
+  Bot,
+  Brain,
+  Database,
+  Grid3X3,
+  KeyRound,
+  Layers,
+  LayoutGrid,
+  Lightbulb,
+  LogOut,
+  Network,
+  UsersRound,
+} from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 const cardClass =
@@ -18,6 +30,7 @@ export function AppHubPage() {
     canAccessDdsProcess,
     canAccessProblemSolve,
     canAccessBmsBrain,
+    canAccessSkillMatrix2,
     profileLoadError,
   } = useAuth()
   const navigate = useNavigate()
@@ -30,6 +43,7 @@ export function AppHubPage() {
     canAccessDdsProcess ||
     canAccessProblemSolve ||
     canAccessBmsBrain ||
+    canAccessSkillMatrix2 ||
     isAdmin
 
   return (
@@ -80,6 +94,16 @@ export function AppHubPage() {
               </span>
               <span className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Skill Matrix</span>
               <span className="text-xs text-muted">People, roles, skills, and gaps</span>
+            </Link>
+          ) : null}
+
+          {canAccessSkillMatrix2 ? (
+            <Link to="/skill-matrix-2" className={cardClass}>
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-900 transition-transform group-hover:scale-105 dark:text-cyan-300">
+                <LayoutGrid className="size-8" aria-hidden />
+              </span>
+              <span className="font-display text-xl font-semibold tracking-tight sm:text-2xl">Skill Matrix 2</span>
+              <span className="text-xs text-muted">Updated capability workspace</span>
             </Link>
           ) : null}
 

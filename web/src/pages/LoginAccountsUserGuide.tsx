@@ -47,7 +47,7 @@ const functionality = [
   {
     title: 'Section access tab (super admin)',
     body: [
-      'Hub tiles: Skill Matrix, LDR tools, RTT systems, Agents, DDS Process, Problem Solve, BMS Brain.',
+      'Hub tiles: Skill Matrix, Skill Matrix 2, LDR tools, RTT systems, Agents, DDS Process, Problem Solve, BMS Brain.',
       'Master data appears for super admins automatically. Login accounts appears for admins automatically. Those are not section flags.',
       'Turn tiles on only for people who need that work. An empty hub shows a contact-an-admin message.',
     ],
