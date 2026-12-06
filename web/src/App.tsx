@@ -49,9 +49,6 @@ const BmsBrainUserGuidePage = lazy(() =>
 const SkillMatrix2UserGuidePage = lazy(() =>
   import('./pages/SkillMatrix2UserGuidePage').then((m) => ({ default: m.SkillMatrix2UserGuidePage })),
 )
-const SkillMatrix2SectionPage = lazy(() =>
-  import('./pages/SkillMatrix2SectionPage').then((m) => ({ default: m.SkillMatrix2SectionPage })),
-)
 const MasterDataUserGuidePage = lazy(() =>
   import('./pages/MasterDataUserGuidePage').then((m) => ({ default: m.MasterDataUserGuidePage })),
 )
@@ -472,7 +469,11 @@ export default function App() {
               path="matrix"
               element={
                 <SkillMatrix2StaffRoute>
-                  <SkillMatrix2SectionPage title="Skill matrix" />
+                  <MatrixPage
+                    operatorRedirectTo="/skill-matrix-2/my-skills"
+                    pageTitle="Skill matrix"
+                    headerIconClass="bg-cyan-500/15 text-cyan-900 dark:text-cyan-300"
+                  />
                 </SkillMatrix2StaffRoute>
               }
             />
@@ -480,7 +481,7 @@ export default function App() {
               path="dashboard"
               element={
                 <SkillMatrix2StaffRoute>
-                  <SkillMatrix2SectionPage title="Dashboard" />
+                  <DashboardPage />
                 </SkillMatrix2StaffRoute>
               }
             />
@@ -488,19 +489,16 @@ export default function App() {
               path="report"
               element={
                 <SkillMatrix2StaffRoute>
-                  <SkillMatrix2SectionPage title="Report" />
+                  <ReportPage />
                 </SkillMatrix2StaffRoute>
               }
             />
-            <Route path="my-skills" element={<SkillMatrix2SectionPage title="My skills" />} />
+            <Route path="my-skills" element={<MySkillsPage />} />
             <Route
               path="admin"
               element={
                 <AdminRoute>
-                  <SkillMatrix2SectionPage
-                    title="Admin"
-                    lead="Catalog and roster setup for Skill Matrix 2 will land here. Use classic Skill Matrix Admin until then."
-                  />
+                  <AdminPage />
                 </AdminRoute>
               }
             />

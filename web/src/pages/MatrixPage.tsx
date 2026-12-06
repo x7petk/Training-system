@@ -58,7 +58,18 @@ function groupName(s: SkillRaw): string {
   return Array.isArray(g) ? (g[0]?.name ?? '') : g.name
 }
 
-export function MatrixPage() {
+type MatrixPageProps = {
+  /** Where operators are sent instead of the full grid (classic Matrix uses `/my-skills`). */
+  operatorRedirectTo?: string
+  pageTitle?: string
+  headerIconClass?: string
+}
+
+export function MatrixPage({
+  operatorRedirectTo = '/my-skills',
+  pageTitle = 'Skill matrix',
+  headerIconClass = 'bg-accent-dim text-accent',
+}: MatrixPageProps = {}) {
   const { user, isAdmin, isAssessor, isOperator, profileReady } = useAuth()
   const [myPersonId, setMyPersonId] = useState<string | null>(null)
   const [dataVersion, setDataVersion] = useState(0)
@@ -395,16 +406,16 @@ export function MatrixPage() {
     'flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-border bg-canvas/90 px-2 py-0.5'
 
   if (profileReady && isOperator) {
-    return <Navigate to="/my-skills" replace />
+    return <Navigate to={operatorRedirectTo} replace />
   }
 
   return (
     <div className="space-y-3">
       <header className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-dim text-accent">
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${headerIconClass}`}>
           <Grid3X3 className="size-5" aria-hidden />
         </span>
-        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Skill matrix</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{pageTitle}</h1>
       </header>
 
       <section

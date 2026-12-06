@@ -36,7 +36,7 @@ const access = [
     title: 'Admin, assessor, operator',
     body: [
       'Needs the Skill Matrix 2 hub tile (separate from classic Skill Matrix).',
-      'Screens are placeholders until the updated matrix ships; classic Skill Matrix remains the source of truth for live gaps and training.',
+      'Matrix, Dashboard, Report, My skills, and Admin use the same data and tools as classic Skill Matrix today; UI chrome lives under `/skill-matrix-2`.',
     ],
   },
 ]
@@ -68,11 +68,11 @@ export function SkillMatrix2UserGuidePage() {
           blocks={[
             {
               title: 'Today',
-              body: 'Matrix 2 nav items are shells. Use App Hub → Skill Matrix for production capability work.',
+              body: 'Matrix 2 runs the live capability grid and related views on shared platform data. Classic Skill Matrix remains available for teams not on the pilot tile.',
             },
             {
               title: 'Next',
-              body: 'As each screen goes live, this guide and the in-app placeholders will be replaced with the same depth as the classic User Guide.',
+              body: 'Redesigned grid UX, navigation, and workflows will land here without changing the hub tile or URL prefix.',
             },
           ]}
         />
