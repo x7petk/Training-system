@@ -4,7 +4,7 @@ import { AuthContext, type AppProfileRole, type BmsBrainRoleLevel } from './auth
 import { supabase, supabaseConfigured } from '../lib/supabase'
 
 const PROFILE_SECTION_SELECT =
-  'role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain, bms_brain_role' as const
+  'role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain, can_access_skill_matrix_2, bms_brain_role' as const
 
 type ProfileSectionRow = {
   role: string | null
@@ -15,6 +15,7 @@ type ProfileSectionRow = {
   can_access_dds_process: boolean | null
   can_access_problem_solve: boolean | null
   can_access_bms_brain: boolean | null
+  can_access_skill_matrix_2: boolean | null
   bms_brain_role: string | null
 }
 
@@ -79,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [canAccessDdsProcess, setCanAccessDdsProcess] = useState(false)
   const [canAccessProblemSolve, setCanAccessProblemSolve] = useState(false)
   const [canAccessBmsBrain, setCanAccessBmsBrain] = useState(false)
+  const [canAccessSkillMatrix2, setCanAccessSkillMatrix2] = useState(false)
   const [bmsBrainRole, setBmsBrainRole] = useState<BmsBrainRoleLevel>('viewer')
   const [profileLoadError, setProfileLoadError] = useState<string | null>(null)
 
@@ -93,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCanAccessDdsProcess(Boolean(data.can_access_dds_process))
     setCanAccessProblemSolve(Boolean(data.can_access_problem_solve))
     setCanAccessBmsBrain(Boolean(data.can_access_bms_brain) || isAdm)
+    setCanAccessSkillMatrix2(Boolean(data.can_access_skill_matrix_2))
     setBmsBrainRole(isAdm ? normalizeBmsBrainRole(data.bms_brain_role ?? 'admin') : normalizeBmsBrainRole(data.bms_brain_role))
     setProfileLoadError(null)
   }, [])
@@ -106,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setCanAccessDdsProcess(false)
     setCanAccessProblemSolve(false)
     setCanAccessBmsBrain(false)
+    setCanAccessSkillMatrix2(false)
     setBmsBrainRole('viewer')
     setProfileLoadError(errorMessage)
   }, [])
@@ -126,6 +130,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
 
+        if (error && isMissingProfilesColumn(error, 'can_access_skill_matrix_2')) {
+          const { data: rowNoSm2, error: errNoSm2 } = await supabase
+            .from('profiles')
+            .select(
+              'role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain, bms_brain_role',
+            )
+            .eq('id', userId)
+            .maybeSingle()
+          if (cancelled()) return
+          if (!errNoSm2 && rowNoSm2) {
+            applyProfileRow({
+              ...(rowNoSm2 as Omit<ProfileSectionRow, 'can_access_skill_matrix_2'>),
+              can_access_skill_matrix_2: false,
+            })
+            return
+          }
+        }
+
         if (error && isMissingProfilesColumn(error, 'can_access_bms_brain')) {
           const { data: rowNoBms, error: errNoBms } = await supabase
             .from('profiles')
@@ -137,8 +159,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (cancelled()) return
           if (!errNoBms && rowNoBms) {
             applyProfileRow({
-              ...(rowNoBms as Omit<ProfileSectionRow, 'can_access_bms_brain' | 'bms_brain_role'>),
+              ...(rowNoBms as Omit<ProfileSectionRow, 'can_access_bms_brain' | 'bms_brain_role' | 'can_access_skill_matrix_2'>),
               can_access_bms_brain: false,
+              can_access_skill_matrix_2: false,
               bms_brain_role: 'viewer',
             })
             return
@@ -430,6 +453,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       canAccessDdsProcess,
       canAccessProblemSolve,
       canAccessBmsBrain,
+      canAccessSkillMatrix2,
       bmsBrainRole,
       profileReady,
       adminLoading,
@@ -455,6 +479,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       canAccessDdsProcess,
       canAccessProblemSolve,
       canAccessBmsBrain,
+      canAccessSkillMatrix2,
       bmsBrainRole,
       profileReady,
       adminLoading,

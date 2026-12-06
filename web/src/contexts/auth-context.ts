@@ -23,6 +23,7 @@ export type AuthContextValue = {
   canAccessDdsProcess: boolean
   canAccessProblemSolve: boolean
   canAccessBmsBrain: boolean
+  canAccessSkillMatrix2: boolean
   bmsBrainRole: BmsBrainRoleLevel
   /** False while logged in but `profiles.role` has not been loaded yet (avoids wrong redirects on refresh). */
   profileReady: boolean

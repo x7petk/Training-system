@@ -6,7 +6,7 @@ export function SectionAccessRoute({
   section,
   children,
 }: {
-  section: 'ldr' | 'rtt' | 'agents' | 'dds' | 'problem-solve' | 'bms-brain',
+  section: 'ldr' | 'rtt' | 'agents' | 'dds' | 'problem-solve' | 'bms-brain' | 'skill-matrix-2',
   children?: ReactNode
 }) {
   const {
@@ -18,6 +18,7 @@ export function SectionAccessRoute({
     canAccessProblemSolve,
     isAdmin,
     canAccessBmsBrain,
+    canAccessSkillMatrix2,
   } = useAuth()
 
   if (!profileReady) {
@@ -40,7 +41,9 @@ export function SectionAccessRoute({
             ? canAccessDdsProcess
             : section === 'bms-brain'
               ? canAccessBmsBrain || isAdmin
-              : canAccessProblemSolve
+              : section === 'skill-matrix-2'
+                ? canAccessSkillMatrix2
+                : canAccessProblemSolve
   if (!ok) {
     return <Navigate to="/" replace />
   }

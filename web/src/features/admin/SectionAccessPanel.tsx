@@ -14,10 +14,11 @@ type AccessRow = {
   can_access_dds_process: boolean
   can_access_problem_solve: boolean
   can_access_bms_brain: boolean
+  can_access_skill_matrix_2: boolean
 }
 
 const SELECT_FULL =
-  'id, display_name, role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain' as const
+  'id, display_name, role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain, can_access_skill_matrix_2' as const
 
 const SELECT_NO_PS =
   'id, display_name, role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process' as const
@@ -44,6 +45,7 @@ export function SectionAccessPanel() {
   const [ddsColumnAvailable, setDdsColumnAvailable] = useState(true)
   const [problemSolveColumnAvailable, setProblemSolveColumnAvailable] = useState(true)
   const [bmsBrainColumnAvailable, setBmsBrainColumnAvailable] = useState(true)
+  const [skillMatrix2ColumnAvailable, setSkillMatrix2ColumnAvailable] = useState(true)
   const [loading, setLoading] = useState(true)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -59,12 +61,34 @@ export function SectionAccessPanel() {
       setDdsColumnAvailable(true)
       setProblemSolveColumnAvailable(true)
       setBmsBrainColumnAvailable(true)
+      setSkillMatrix2ColumnAvailable(true)
       setRows(res.data as AccessRow[])
       setError(null)
       return null
     }
 
     const primaryErr = res.error
+    if (primaryErr && isMissingColumnError(primaryErr.message, primaryErr.code, 'can_access_skill_matrix_2')) {
+      const noSm2 = await supabase
+        .from('profiles')
+        .select(
+          'id, display_name, role, can_access_skill_matrix, can_access_ldr_tools, can_access_rtt_systems, can_access_agents, can_access_dds_process, can_access_problem_solve, can_access_bms_brain',
+        )
+        .order('display_name', { ascending: true })
+      if (!noSm2.error && noSm2.data) {
+        setSkillMatrix2ColumnAvailable(false)
+        setRows(
+          (noSm2.data as Omit<AccessRow, 'can_access_skill_matrix_2'>[]).map((row) => ({
+            ...row,
+            can_access_skill_matrix_2: row.role === 'admin' || row.role === 'super_admin',
+          })),
+        )
+        setError(null)
+        return null
+      }
+      res = noSm2
+    }
+
     if (primaryErr && isMissingColumnError(primaryErr.message, primaryErr.code, 'can_access_bms_brain')) {
       const noBms = await supabase
         .from('profiles')
@@ -74,10 +98,12 @@ export function SectionAccessPanel() {
         .order('display_name', { ascending: true })
       if (!noBms.error && noBms.data) {
         setBmsBrainColumnAvailable(false)
+        setSkillMatrix2ColumnAvailable(false)
         setRows(
-          (noBms.data as Omit<AccessRow, 'can_access_bms_brain'>[]).map((row) => ({
+          (noBms.data as Omit<AccessRow, 'can_access_bms_brain' | 'can_access_skill_matrix_2'>[]).map((row) => ({
             ...row,
             can_access_bms_brain: row.role === 'admin' || row.role === 'super_admin',
+            can_access_skill_matrix_2: row.role === 'admin' || row.role === 'super_admin',
           })),
         )
         setError(null)
@@ -201,7 +227,8 @@ export function SectionAccessPanel() {
       | 'can_access_agents'
       | 'can_access_dds_process'
       | 'can_access_problem_solve'
-      | 'can_access_bms_brain',
+      | 'can_access_bms_brain'
+      | 'can_access_skill_matrix_2',
     next: boolean,
   ) {
     setError(null)
@@ -255,6 +282,9 @@ export function SectionAccessPanel() {
                   <th className="px-4 py-3 text-center">Problem Solve</th>
                 ) : null}
                 {bmsBrainColumnAvailable ? <th className="px-4 py-3 text-center">BMS Brain</th> : null}
+                {skillMatrix2ColumnAvailable ? (
+                  <th className="px-4 py-3 text-center">Skill Matrix 2</th>
+                ) : null}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -281,6 +311,9 @@ export function SectionAccessPanel() {
                         : []),
                       ...(bmsBrainColumnAvailable
                         ? ([['can_access_bms_brain', r.can_access_bms_brain]] as const)
+                        : []),
+                      ...(skillMatrix2ColumnAvailable
+                        ? ([['can_access_skill_matrix_2', r.can_access_skill_matrix_2]] as const)
                         : []),
                     ] as const
                   ).map(([field, checked]) => (
