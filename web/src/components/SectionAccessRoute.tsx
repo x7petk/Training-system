@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { AGENTS_PAUSED_MESSAGE, PAUSE_AGENTS } from '../lib/supabaseLoadGuards'
+import { SectionPausedNotice } from './SectionPausedNotice'
 
 export function SectionAccessRoute({
   section,
@@ -28,6 +30,10 @@ export function SectionAccessRoute({
         <span className="sr-only">Loading</span>
       </div>
     )
+  }
+
+  if (section === 'agents' && PAUSE_AGENTS) {
+    return <SectionPausedNotice title="Agents paused" message={AGENTS_PAUSED_MESSAGE} />
   }
 
   const ok =

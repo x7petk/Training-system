@@ -13,6 +13,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { PAUSE_AGENTS } from '../lib/supabaseLoadGuards'
 
 const cardClass =
   'group flex min-h-[9rem] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-border bg-surface-raised/60 p-8 text-center shadow-sm transition-all hover:border-accent/40 hover:bg-accent-dim/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:min-h-[11rem]'
@@ -35,11 +36,13 @@ export function AppHubPage() {
   } = useAuth()
   const navigate = useNavigate()
 
+  const agentsAvailable = canAccessAgents && !PAUSE_AGENTS
+
   const anyApp =
     canAccessSkillMatrix ||
     canAccessLdrTools ||
     canAccessRttSystems ||
-    canAccessAgents ||
+    agentsAvailable ||
     canAccessDdsProcess ||
     canAccessProblemSolve ||
     canAccessBmsBrain ||
@@ -127,7 +130,7 @@ export function AppHubPage() {
             </Link>
           ) : null}
 
-          {canAccessAgents ? (
+          {agentsAvailable ? (
             <Link to="/agents" className={cardClass}>
               <span className="flex size-14 items-center justify-center rounded-2xl bg-fuchsia-500/15 text-fuchsia-800 transition-transform group-hover:scale-105 dark:text-fuchsia-300">
                 <Bot className="size-8" aria-hidden />
