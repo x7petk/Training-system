@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { BDE_REPORTS_PAUSED_MESSAGE, PAUSE_BDE_UNBOUNDED_REPORTS } from '../../lib/supabaseLoadGuards'
 import type { BdeActionRow, BdeCatalogOption, BdeCodeKind, BdePersonMini, BdePhotoRow, BdeRecordRow } from './bdeTypes'
 import {
   type BdeEnrichedRecord,
@@ -63,6 +64,22 @@ export function useBdeReportBundle(cellId: string | null): BdeReportBundle {
     ;(async () => {
       setLoading(true)
       setError(null)
+
+      if (PAUSE_BDE_UNBOUNDED_REPORTS) {
+        if (cancelled) return
+        setRecords([])
+        setActions([])
+        setPhotosByBde(new Map())
+        setCodesByBde(new Map())
+        setPeopleById(new Map())
+        setAreas([])
+        setEquipment([])
+        setLines([])
+        setProblemTypes([])
+        setError(BDE_REPORTS_PAUSED_MESSAGE)
+        setLoading(false)
+        return
+      }
 
       const [areaRes, eqRes, lineRes, typeRes, recRes, peopleRes, actCodes, objCodes, dmgCodes, causeCodes] =
         await Promise.all([

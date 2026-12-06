@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { runPlan24MaterializeForRange } from '../../lib/plan24Materialize'
 import {
   buildP2pPlanFamilyTrends,
   buildP2pPlanRoleIssueCounts,
@@ -174,28 +175,7 @@ export function DdsP2pPlanDayStrip({
     setLoading(true)
     setLoadErr(null)
     try {
-      await Promise.all([
-        supabase.rpc('plan24_materialize_check_schedules', {
-          p_master_cell_id: cellId,
-          p_from_date: planDate,
-          p_to_date: planDate,
-        }),
-        supabase.rpc('plan24_materialize_cl_check_schedules', {
-          p_master_cell_id: cellId,
-          p_from_date: planDate,
-          p_to_date: planDate,
-        }),
-        supabase.rpc('plan24_materialize_cil_check_schedules', {
-          p_master_cell_id: cellId,
-          p_from_date: planDate,
-          p_to_date: planDate,
-        }),
-        supabase.rpc('plan24_materialize_quality_check_schedules', {
-          p_master_cell_id: cellId,
-          p_from_date: planDate,
-          p_to_date: planDate,
-        }),
-      ])
+      await runPlan24MaterializeForRange(cellId, planDate, planDate)
       await fetchEvents()
     } catch (e) {
       setLoadErr(e instanceof Error ? e.message : 'Could not load plan stats')

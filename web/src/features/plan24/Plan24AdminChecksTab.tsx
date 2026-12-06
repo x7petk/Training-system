@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CalendarClock, ChevronDown, Copy, LayoutList, Pause, Play, Plus, Pencil, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { runPlan24MaterializeRpc } from '../../lib/plan24Materialize'
+import { PAUSE_PLAN24_MATERIALIZE, PLAN24_MATERIALIZE_PAUSED_MESSAGE } from '../../lib/supabaseLoadGuards'
 import { CIL_TASK_PHOTOS_BUCKET, cilTaskPhotoPublicUrl } from '../../lib/cilTaskPhotos'
 import { localYMD } from '../../lib/dueDateUtils'
 import { usePlan24Workspace } from './Plan24WorkspaceContext'
@@ -671,7 +673,7 @@ export function Plan24AdminChecksTab({ config = DEFAULT_CHECKS_CONFIG }: { confi
     }
     const to = new Date(today + 'T12:00:00')
     to.setDate(to.getDate() + 90)
-    const materialize = await supabase.rpc(config.materializeRpc, {
+    const materialize = await runPlan24MaterializeRpc(config.materializeRpc, {
       p_master_cell_id: cellId,
       p_from_date: today,
       p_to_date: localYMD(to),
@@ -679,6 +681,13 @@ export function Plan24AdminChecksTab({ config = DEFAULT_CHECKS_CONFIG }: { confi
     if (materialize.error) {
       setScheduleSaving(false)
       setError(materialize.error.message)
+      return
+    }
+    if (materialize.skipped || PAUSE_PLAN24_MATERIALIZE) {
+      setScheduleSaving(false)
+      setError(PLAN24_MATERIALIZE_PAUSED_MESSAGE)
+      setScheduleDialog(null)
+      await load()
       return
     }
 

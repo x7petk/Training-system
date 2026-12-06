@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2, PanelRightClose, PanelRightOpen, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { runPlan24MaterializeForRange } from '../../lib/plan24Materialize'
 import { useAuth } from '../../hooks/useAuth'
 import { usePlan24Workspace } from './Plan24WorkspaceContext'
 import { Plan24Grid, PLAN24_DRAG_MIME } from './Plan24Grid'
@@ -96,31 +97,8 @@ export function Plan24EmbeddedPanel({ cellId, planDate, shiftKind }: Plan24Embed
     if (!cellId || scopeStatus !== 'ready') return
     setLoadErr(null)
     setLoading(true)
-    const [materializeChecks, materializeCl, materializeCil, materializeQuality] = await Promise.all([
-      supabase.rpc('plan24_materialize_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cl_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cil_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_quality_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-    ])
-    const materializeErr =
-      materializeChecks.error ?? materializeCl.error ?? materializeCil.error ?? materializeQuality.error
-    if (materializeErr) setLoadErr(materializeErr.message)
+    const materialize = await runPlan24MaterializeForRange(cellId, planDate, planDate)
+    if (materialize.error) setLoadErr(materialize.error.message)
     const rosterRes = await supabase
       .from('plan24_rosters')
       .select('id, master_cell_id, name, sort_order, is_active, effective_from, pattern_length, pattern_start_date')

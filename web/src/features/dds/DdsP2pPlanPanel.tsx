@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { runPlan24MaterializeForRange } from '../../lib/plan24Materialize'
 import { useAuth } from '../../hooks/useAuth'
 import { Plan24Grid } from '../plan24/Plan24Grid'
 import { Plan24EventDetailModal } from '../plan24/Plan24EventDetailModal'
@@ -129,28 +130,7 @@ export function DdsP2pPlanPanel({
       return
     }
     setLoading(true)
-    await Promise.all([
-      supabase.rpc('plan24_materialize_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cl_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cil_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_quality_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-    ])
+    await runPlan24MaterializeForRange(cellId, planDate, planDate)
 
     const [evRes, tRes] = await Promise.all([
       supabase

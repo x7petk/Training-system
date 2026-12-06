@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useCallback } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Filter, Grid3X3, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { PAUSE_FULL_SKILL_MATRIX_LOAD, SKILL_MATRIX_LOAD_PAUSED_MESSAGE } from '../lib/supabaseLoadGuards'
 import { useAuth } from '../hooks/useAuth'
 import { classifyCell, type SkillKind } from '../features/matrix/gapLogic'
 import { MatrixGrid, type MatrixRowModel, type MatrixSkillColumn } from '../features/matrix/MatrixGrid'
@@ -129,6 +130,20 @@ export function MatrixPage({
 
   useEffect(() => {
     let cancelled = false
+
+    if (PAUSE_FULL_SKILL_MATRIX_LOAD) {
+      setSkillsRaw([])
+      setPeopleRaw([])
+      setRsr([])
+      setPsRows([])
+      setRoles([])
+      setTeams([])
+      setPlanStages([])
+      setPlanKnowledges([])
+      setLoadError(SKILL_MATRIX_LOAD_PAUSED_MESSAGE)
+      setLoading(false)
+      return
+    }
 
     void Promise.all([
       supabase

@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { runPlan24MaterializeForRange } from '../lib/plan24Materialize'
+import { PAUSE_PLAN24_MATERIALIZE, PLAN24_MATERIALIZE_PAUSED_MESSAGE } from '../lib/supabaseLoadGuards'
 import { localYMD } from '../lib/dueDateUtils'
 import { useAuth } from '../hooks/useAuth'
 import { Plan24Grid, PLAN24_DRAG_MIME } from '../features/plan24/Plan24Grid'
@@ -361,30 +363,8 @@ export function Plan24Page() {
     if (!cellId || scopeStatus !== 'ready') return
     setLoadErr(null)
     setLoading(true)
-    const [materializeChecks, materializeCl, materializeCil, materializeQuality] = await Promise.all([
-      supabase.rpc('plan24_materialize_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cl_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_cil_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-      supabase.rpc('plan24_materialize_quality_check_schedules', {
-        p_master_cell_id: cellId,
-        p_from_date: planDate,
-        p_to_date: planDate,
-      }),
-    ])
-    const materializeErr = materializeChecks.error ?? materializeCl.error ?? materializeCil.error ?? materializeQuality.error
-    if (materializeErr) setLoadErr(materializeErr.message)
+    const materialize = await runPlan24MaterializeForRange(cellId, planDate, planDate)
+    if (materialize.error) setLoadErr(materialize.error.message)
     const rosterRes = await supabase
       .from('plan24_rosters')
       .select('id, master_cell_id, name, sort_order, is_active, effective_from, pattern_length, pattern_start_date')
@@ -1014,6 +994,11 @@ export function Plan24Page() {
         </button>
       </div>
 
+      {PAUSE_PLAN24_MATERIALIZE ? (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100" role="status">
+          {PLAN24_MATERIALIZE_PAUSED_MESSAGE}
+        </div>
+      ) : null}
       {loadErr ? (
         <div className="rounded-xl border border-danger/35 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
           {loadErr}

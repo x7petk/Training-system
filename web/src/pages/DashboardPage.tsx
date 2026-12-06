@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BarChart3 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { PAUSE_FULL_SKILL_MATRIX_LOAD, SKILL_MATRIX_LOAD_PAUSED_MESSAGE } from '../lib/supabaseLoadGuards'
 import { addDays, compareYMD, localYMD, startOfDay } from '../lib/dueDateUtils'
 import { classifyCell, type SkillKind } from '../features/matrix/gapLogic'
 
@@ -77,6 +78,13 @@ export function DashboardPage() {
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
+    if (PAUSE_FULL_SKILL_MATRIX_LOAD) {
+      setRows([])
+      setRsrRows([])
+      setError(SKILL_MATRIX_LOAD_PAUSED_MESSAGE)
+      setLoading(false)
+      return
+    }
     const [psRes, rsrRes] = await Promise.all([
       supabase.from('person_skills').select(`
         person_id,
