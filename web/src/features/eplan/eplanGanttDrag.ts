@@ -25,8 +25,8 @@ export function eplanDatesAfterMove(
   const total = eplanDaysBetween(rangeFrom, rangeTo)
   const delta = Math.round((currentPct - startPct) * Math.max(1, total - 1))
   const duration = eplanDaysBetween(initialStart, initialEnd) - 1
-  let start = eplanAddDaysYmd(initialStart, delta)
-  let end = eplanAddDaysYmd(start, duration)
+  const start = eplanAddDaysYmd(initialStart, delta)
+  const end = eplanAddDaysYmd(start, duration)
   return eplanClampActionDates(start, end)
 }
 

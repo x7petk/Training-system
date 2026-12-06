@@ -164,7 +164,7 @@ export function ensureEPlanSeeded(
   }
 
   const already = eplanLoadJson<boolean>(eplanStorageKeys.seeded, false)
-  let actions = loadEPlanActions()
+  const actions = loadEPlanActions()
   if (already && actions.length > 0) {
     return { admin, actions }
   }

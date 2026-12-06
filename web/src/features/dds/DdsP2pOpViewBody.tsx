@@ -185,8 +185,10 @@ function eventTypeLabel(t: string): string {
   return 'Check'
 }
 
+type SubTaskDescRow = { label?: unknown; standard_description?: unknown }
+
 function subTaskDescriptionLines(subTasks: unknown, maxLines = 6): string[] {
-  const rows = Array.isArray(subTasks) ? (subTasks as any[]) : []
+  const rows = Array.isArray(subTasks) ? (subTasks as SubTaskDescRow[]) : []
   const out: string[] = []
   for (const t of rows) {
     const label = String(t?.label ?? '').trim()
@@ -783,7 +785,10 @@ export const DdsP2pOpViewBody = forwardRef(function DdsP2pOpViewBody(
           const failMap: ShiftPlanStats['failById'] = {}
           for (const row of qualityFails) failMap[String(row.id)] = row
           const defectMap: ShiftPlanStats['defectById'] = {}
-          for (const row of defects) defectMap[String(row.id)] = row as any
+          for (const row of defects) {
+            // Plan-time defect rows lack dh_defects columns; map is filled from linked fetches below.
+            defectMap[String(row.id)] = row as unknown as ShiftPlanStats['defectById'][string]
+          }
 
           next[key] = {
             events,
@@ -816,17 +821,19 @@ export const DdsP2pOpViewBody = forwardRef(function DdsP2pOpViewBody(
             ])
             if (cancelled) return
             if (linkedDevRes.error || linkedQfRes.error) throw linkedDevRes.error ?? linkedQfRes.error
-            for (const row of (linkedDevRes.data ?? []) as any[]) {
+            for (const row of linkedDevRes.data ?? []) {
               if (!next[key].deviationById[String(row.id)]) next[key].deviationById[String(row.id)] = row
             }
-            for (const row of (linkedQfRes.data ?? []) as any[]) {
+            for (const row of linkedQfRes.data ?? []) {
               if (!next[key].failById[String(row.id)]) next[key].failById[String(row.id)] = row
             }
             for (const id of linkedDefectIds) {
               if (next[key].defectById[id]) continue
               const extra = await supabase.from('dh_defects').select('id, title, description, status, priority').eq('id', id).maybeSingle()
               if (extra.error) throw extra.error
-              if (extra.data) next[key].defectById[String(extra.data.id)] = extra.data as any
+              if (extra.data) {
+                next[key].defectById[String(extra.data.id)] = extra.data
+              }
             }
           }
         }
